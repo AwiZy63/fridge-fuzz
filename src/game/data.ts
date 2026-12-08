@@ -30,57 +30,57 @@ export const FOODS: Record<FoodId, Food> = {
   pain: {
     id: 'pain',
     cost: 10,
-    prod: 1,
-    growSeconds: 6,
+    prod: 0.5,
+    growSeconds: 60,
     mold: { base: '#5E8F86', light: '#CFE3DA', dark: '#2F5A55' },
   },
   yaourt: {
     id: 'yaourt',
-    cost: 75,
-    prod: 6,
-    growSeconds: 15,
+    cost: 150,
+    prod: 2.5,
+    growSeconds: 300,
     mold: { base: '#E9E3C9', light: '#FFFDF3', dark: '#A8A07A' },
   },
   pates: {
     id: 'pates',
-    cost: 600,
-    prod: 40,
-    growSeconds: 30,
+    cost: 3_000,
+    prod: 10,
+    growSeconds: 1_200,
     mold: { base: '#E38E6E', light: '#F8D2BF', dark: '#A8553C' },
   },
   camembert: {
     id: 'camembert',
-    cost: 5000,
-    prod: 260,
-    growSeconds: 60,
+    cost: 60_000,
+    prod: 50,
+    growSeconds: 3_600,
     mold: { base: '#4E7FA0', light: '#BFD6E4', dark: '#264E69' },
   },
   cornichons: {
     id: 'cornichons',
-    cost: 40_000,
-    prod: 1_800,
-    growSeconds: 120,
+    cost: 1_500_000,
+    prod: 400,
+    growSeconds: 10_800,
     mold: { base: '#ECE9DC', light: '#FFFFFF', dark: '#9C987F' },
   },
   poulet: {
     id: 'poulet',
-    cost: 350_000,
-    prod: 13_000,
-    growSeconds: 240,
+    cost: 40_000_000,
+    prod: 3_500,
+    growSeconds: 21_600,
     mold: { base: '#7C8E3A', light: '#D3DDA0', dark: '#4A5820' },
   },
   celeri: {
     id: 'celeri',
-    cost: 3_000_000,
-    prod: 95_000,
-    growSeconds: 480,
+    cost: 1_200_000_000,
+    prod: 40_000,
+    growSeconds: 43_200,
     mold: { base: '#3A3E40', light: '#9AA1A3', dark: '#16191A' },
   },
   citron: {
     id: 'citron',
-    cost: 25_000_000,
-    prod: 700_000,
-    growSeconds: 900,
+    cost: 40_000_000_000,
+    prod: 550_000,
+    growSeconds: 86_400,
     mold: { base: '#4F9A82', light: '#C6E6D9', dark: '#245C4A' },
   },
 };
@@ -101,28 +101,28 @@ export const MUTATIONS: Record<MutationId, Mutation> = {
   filaments: {
     id: 'filaments',
     effect: (l) => t('mut.filaments.effect', { mult: fmtMult(1.5 ** l) }),
-    baseCost: 400,
-    costGrowth: 7,
-    max: 20,
+    baseCost: 5_000,
+    costGrowth: 30,
+    max: 10,
   },
   croissance: {
     id: 'croissance',
     effect: (l) => t('mut.croissance.effect', { pct: pct(Math.round((1 - 0.75 ** l) * 100)) }),
-    baseCost: 150,
-    costGrowth: 6,
-    max: 6,
+    baseCost: 2_000,
+    costGrowth: 20,
+    max: 5,
   },
   volatiles: {
     id: 'volatiles',
-    effect: (l) => t('mut.volatiles.effect', { pct: pct(l * 5) }),
-    baseCost: 100,
-    costGrowth: 5,
-    max: 10,
+    effect: (l) => t('mut.volatiles.effect', { pct: pct(Math.round(l * BALANCE.tapPerLevel * 100)) }),
+    baseCost: 500,
+    costGrowth: 25,
+    max: 5,
   },
   propagation: {
     id: 'propagation',
-    effect: () => t('mut.propagation.effect'),
-    baseCost: 25_000,
+    effect: () => t('mut.propagation.effect', { s: BALANCE.propagationEvery }),
+    baseCost: 1_000_000,
     costGrowth: 1,
     max: 1,
   },
@@ -133,9 +133,20 @@ export const mutationName = (id: MutationId) => t(`mut.${id}.name`);
 
 export const MUTATION_IDS = Object.keys(MUTATIONS) as MutationId[];
 
-// Durée d'une partie avant le retour du coloc. Courte pour tester le prototype.
-export const RUN_MS = 20 * 60 * 1000;
-export const OFFLINE_CAP_MS = 8 * 60 * 60 * 1000;
-export const BLACKOUT_MS = 30 * 1000;
-export const BLACKOUT_MULT = 5;
+// Équilibrage. Tout est en temps réel : un vrai idle se joue en courtes visites
+// plusieurs fois par jour. Pour tester plus vite, lancer avec EXPO_PUBLIC_SPEED=60.
+const H = 60 * 60 * 1000;
+export const RUN_MS = 3 * 24 * H; // Max rentre au bout de 3 jours
+export const OFFLINE_CAP_MS = 12 * H; // gains hors ligne plafonnés
+export const BLACKOUT_MS = 20 * 60 * 1000;
+export const BLACKOUT_MULT = 3;
+export const BLACKOUT_EVERY_MS: [number, number] = [8 * H, 16 * H];
 export const ROOMMATE = 'Max';
+
+export const BALANCE = {
+  foodCostGrowth: 1.15, // chaque niveau d'un aliment coûte 15 % de plus
+  tapPerLevel: 0.02, // Spores volatiles : +2 % de la production/s par tapotement et par niveau
+  adnPerSporesCube: 1e7, // ADN = racine cubique(spores gagnées / 10 M)
+  adnBonus: 0.1, // +10 % de production par ADN
+  propagationEvery: 30, // secondes
+};

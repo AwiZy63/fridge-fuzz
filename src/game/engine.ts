@@ -1,4 +1,6 @@
 import {
+  BALANCE,
+  BLACKOUT_EVERY_MS,
   BLACKOUT_MS,
   BLACKOUT_MULT,
   FOODS,
@@ -39,7 +41,8 @@ export function newRun(now: number, adn = 0, runs = 0): GameState {
     runEndsAt: now + RUN_MS,
     lastSeen: now,
     blackoutUntil: 0,
-    nextBlackoutAt: now + randBetween(120_000, 240_000),
+    // La toute première coupure arrive vite, pour que le joueur la découvre
+    nextBlackoutAt: now + (runs === 0 ? randBetween(10, 20) * 60_000 : randBetween(...BLACKOUT_EVERY_MS)),
     propagationAcc: 0,
     runs,
   };
@@ -53,7 +56,7 @@ export const isBlackout = (s: GameState, now: number) => now < s.blackoutUntil;
 
 export function multiplier(s: GameState, now: number) {
   return (
-    1.5 ** s.mutations.filaments * (1 + 0.1 * s.adn) * (isBlackout(s, now) ? BLACKOUT_MULT : 1)
+    1.5 ** s.mutations.filaments * (1 + BALANCE.adnBonus * s.adn) * (isBlackout(s, now) ? BLACKOUT_MULT : 1)
   );
 }
 
@@ -74,7 +77,7 @@ export function growSeconds(s: GameState, id: FoodId) {
 export function foodCost(s: GameState, id: FoodId) {
   const lvl = s.foods[id].lvl;
   const base = FOODS[id].cost;
-  return lvl === 0 ? base : Math.ceil(base * 0.9 * 1.17 ** lvl);
+  return Math.ceil(base * BALANCE.foodCostGrowth ** lvl);
 }
 
 export function mutationCost(s: GameState, id: MutationId) {
@@ -83,7 +86,7 @@ export function mutationCost(s: GameState, id: MutationId) {
 }
 
 export function adnForRun(s: GameState) {
-  return Math.floor(Math.sqrt(s.runTotal / 5000));
+  return Math.floor(Math.cbrt(s.runTotal / BALANCE.adnPerSporesCube));
 }
 
 function earn(s: GameState, amount: number): GameState {
@@ -114,14 +117,14 @@ export function tick(s: GameState, dtSec: number, now: number): GameState {
     next = {
       ...next,
       blackoutUntil: now + BLACKOUT_MS,
-      nextBlackoutAt: now + BLACKOUT_MS + randBetween(180_000, 360_000),
+      nextBlackoutAt: now + BLACKOUT_MS + randBetween(...BLACKOUT_EVERY_MS),
     };
   }
 
   if (next.mutations.propagation > 0) {
     const acc = next.propagationAcc + dtSec;
-    if (acc >= 5) {
-      next = { ...next, propagationAcc: 0 };
+    if (acc >= BALANCE.propagationEvery) {
+      next = { ...next, propagationAcc: acc - BALANCE.propagationEvery };
       const target = FOOD_IDS.filter((id) => next.foods[id].lvl > 0).sort(
         (a, b) => foodCost(next, a) - foodCost(next, b),
       )[0];
@@ -134,24 +137,25 @@ export function tick(s: GameState, dtSec: number, now: number): GameState {
   return { ...next, lastSeen: now };
 }
 
-// Rattrape le temps passé app fermée. Pas de coupure de courant hors ligne.
+// Rattrape le temps passé app fermée, par pas de 30 s environ : la moisissure
+// pousse, les coupures de courant et la Propagation continuent hors ligne.
 export function catchUp(s: GameState, now: number) {
   const until = Math.min(now, s.runEndsAt);
   const elapsed = Math.min(Math.max(0, until - s.lastSeen), OFFLINE_CAP_MS);
   if (elapsed < 5000) return { state: { ...s, lastSeen: now }, gained: 0, elapsed: 0 };
-  const steps = 120;
-  const dt = elapsed / 1000 / steps;
-  let state: GameState = { ...s, blackoutUntil: 0 };
-  for (let i = 0; i < steps; i++) state = advance(state, dt, s.lastSeen);
+  const steps = Math.min(2000, Math.max(10, Math.ceil(elapsed / 30_000)));
+  const dt = elapsed / steps;
+  let state = s;
+  for (let i = 1; i <= steps; i++) state = tick(state, dt / 1000, s.lastSeen + i * dt);
   return {
-    state: { ...state, lastSeen: now, nextBlackoutAt: now + randBetween(60_000, 180_000) },
-    gained: state.spores - s.spores,
+    state: { ...state, lastSeen: now },
+    gained: state.runTotal - s.runTotal,
     elapsed,
   };
 }
 
 export function tap(s: GameState, now: number) {
-  const gain = 1 + totalRate(s, now) * 0.05 * s.mutations.volatiles;
+  const gain = 1 + totalRate(s, now) * BALANCE.tapPerLevel * s.mutations.volatiles;
   return { state: earn(s, gain), gain };
 }
 

@@ -6,6 +6,7 @@ export const de: Partial<Record<Key, string>> = {
   'num.unitSpace': '',
   'num.percent': '{n} %',
 
+  'time.d': '{d} T. {h} Std.',
   'time.h': '{h} Std. {m}',
   'time.min': '{m} Min. {s}',
   'time.s': '{s} Sek.',
@@ -45,7 +46,7 @@ export const de: Partial<Record<Key, string>> = {
   'mut.volatiles.name': 'Fliegende Sporen',
   'mut.volatiles.effect': 'jedes Tippen bringt {pct} deiner Produktion pro Sekunde',
   'mut.propagation.name': 'Ausbreitung',
-  'mut.propagation.effect': 'der Schimmel verdichtet alle 5 Sek. selbst das günstigste Lebensmittel',
+  'mut.propagation.effect': 'der Schimmel verdichtet alle {s} Sek. selbst das günstigste Lebensmittel',
 
   'dna.title': 'DNA',
   'dna.intro':

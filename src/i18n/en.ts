@@ -8,6 +8,7 @@ export const en = {
   'num.percent': '{n}%',
 
   // Durées
+  'time.d': '{d}d {h}h',
   'time.h': '{h}h {m}',
   'time.min': '{m}m {s}',
   'time.s': '{s}s',
@@ -51,7 +52,7 @@ export const en = {
   'mut.volatiles.name': 'Airborne spores',
   'mut.volatiles.effect': 'each tap gives {pct} of your production per second',
   'mut.propagation.name': 'Spreading',
-  'mut.propagation.effect': 'the mold thickens the cheapest food on its own, every 5s',
+  'mut.propagation.effect': 'the mold thickens the cheapest food on its own, every {s}s',
 
   // ADN / retour du coloc
   'dna.title': 'DNA',

@@ -6,6 +6,7 @@ export const fr: Partial<Record<Key, string>> = {
   'num.unitSpace': ' ',
   'num.percent': '{n} %',
 
+  'time.d': '{d} j {h} h',
   'time.h': '{h} h {m}',
   'time.min': '{m} min {s}',
   'time.s': '{s} s',
@@ -46,7 +47,7 @@ export const fr: Partial<Record<Key, string>> = {
   'mut.volatiles.name': 'Spores volatiles',
   'mut.volatiles.effect': 'chaque tapotement rapporte {pct} de ta production par seconde',
   'mut.propagation.name': 'Propagation',
-  'mut.propagation.effect': 'la moisissure épaissit seule l’aliment le moins cher, toutes les 5 s',
+  'mut.propagation.effect': 'la moisissure épaissit seule l’aliment le moins cher, toutes les {s} s',
 
   'dna.title': 'ADN',
   'dna.intro':

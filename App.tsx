@@ -20,6 +20,7 @@ import {
   ROOMMATE,
   SHELVES,
   BLACKOUT_MULT,
+  BALANCE,
   mutationName,
 } from './src/game/data';
 import * as E from './src/game/engine';
@@ -296,7 +297,7 @@ function MaxSheet({
       />
       {gain === 0 ? (
         <Text style={[styles.adnCaption, { marginTop: 8 }]}>
-          {t('dna.needMore', { n: fmt(5000) })}
+          {t('dna.needMore', { n: fmt(BALANCE.adnPerSporesCube) })}
         </Text>
       ) : null}
     </DoorSheet>
