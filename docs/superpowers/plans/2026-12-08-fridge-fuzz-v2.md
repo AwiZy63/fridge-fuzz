@@ -150,3 +150,13 @@
 - [ ] Backdrop, shelves, drawer, seal read colors from the run's skin; Mold applies the strain transform.
 - [ ] Collection screen: grid of skins/strains, price in DNA, buy, pin, "random" option.
 - [ ] Screenshots of the 3 skins. Commit, push.
+
+### Task 11: Achievements (added at the owner's request, Cookie Clicker style)
+
+**Files:** Create `src/game/achievements.ts`, `src/app/achievements.tsx`, `src/ui/AchievementToast.tsx`; test `src/game/__tests__/achievements.test.ts`.
+
+**Interfaces — Produces:** `ACHIEVEMENTS: { id: string; check: (s: GameState) => boolean; hidden?: boolean }[]` (~24: first colonization, spores milestones 1k…1T, each tier colonized, food level 50/100, all mutations maxed, runs 1/5/10, DNA 10/100/1000, blackouts witnessed, taps 1000, call Max early, hidden jokes); `checkAchievements(s): string[]` (newly earned ids); `GameState.achievements: string[]`, `GameState.stats: { taps, blackouts, earlyCalls }`. Each achievement gives +1 % production (multiplicative 1.01^n). Stats and achievements survive rebirth, reset on New game.
+
+- [ ] Tests: `checkAchievements` returns an id once, never twice; bonus applied in `multiplier`; survive `cleanUp`, wiped by `newGame`.
+- [ ] Toast (label-style sticker sliding from top, 3 s) + achievements screen from the menu, hidden ones shown as "???".
+- [ ] Names and descriptions in 6 languages. Commit.
