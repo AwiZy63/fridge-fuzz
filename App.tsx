@@ -190,7 +190,7 @@ function BlackoutLayer({ active, secondsLeft }: { active: boolean; secondsLeft: 
   }, [active]);
   return (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: fade }]}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: C.night, opacity: 0.7 }]} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: C.night, opacity: 0.22 }]} />
       <View style={styles.blackoutBanner}>
         <Text style={styles.blackoutTitle}>{t('blackout.title')}</Text>
         <Text style={styles.blackoutText}>
