@@ -99,6 +99,10 @@ export const en = {
   'back.reward': 'You keep {n} DNA. Each DNA gives +{pct} production, for all your next runs.',
   'back.restart': 'Colonize a clean fridge',
   'drawer.label': 'Crisper drawer',
+  'ad.test.title': 'Test ad',
+  'ad.test.interstitial': 'A real ad will show here once the game is published.',
+  'ad.test.rewarded': 'Watch until the end to get your reward.',
+  'ad.skip': 'Skip (no reward)',
   close: 'Close',
 };
 
