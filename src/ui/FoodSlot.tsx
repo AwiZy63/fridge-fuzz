@@ -182,6 +182,6 @@ const styles = StyleSheet.create({
   foodName: { fontFamily: F.uiBold, fontSize: 12, color: C.ink, flexShrink: 1 },
   stickerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   action: { fontFamily: F.ui, fontSize: 11, color: C.inkSoft },
-  cost: { fontFamily: F.dots, fontSize: 15, color: C.ink },
+  cost: { fontFamily: F.dots, fontSize: 15, color: C.ink, marginLeft: 6 },
   rate: { fontFamily: F.uiBold, fontSize: 11, color: '#3F7A5E', marginLeft: 6 },
 });

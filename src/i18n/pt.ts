@@ -1,0 +1,72 @@
+import type { Key } from './en';
+
+// Portugais (formulation neutre, compréhensible au Brésil comme au Portugal)
+export const pt: Partial<Record<Key, string>> = {
+  'num.decimal': ',',
+  'num.units': ',k,mi,bi,tri,qa,qi',
+  'num.unitSpace': ' ',
+  'num.percent': '{n}%',
+
+  'time.h': '{h} h {m}',
+  'time.min': '{m} min {s}',
+  'time.s': '{s} s',
+
+  'hud.spores': 'esporos, ',
+  'hud.perSecond': ' por segundo',
+  'postit.title': 'Volto em',
+  'postit.warning': 'Não mexa em nada!',
+  'postit.label': 'Bilhete do {name}',
+  'seal.mutations': 'Mutações',
+  'seal.dna': 'DNA  {n}',
+
+  'food.pain': 'Pão de forma',
+  'food.yaourt': 'Iogurte natural',
+  'food.pates': 'Sobra de macarrão',
+  'food.camembert': 'Camembert',
+  'food.cornichons': 'Picles',
+  'food.poulet': 'Frango assado',
+  'food.celeri': 'Aipo esquecido',
+  'food.citron': 'Limão',
+  'food.colonize': 'Colonizar',
+  'food.thicken': 'Engrossar, nív. {lvl}',
+  'food.unknown': 'Ainda não encontrado',
+  'food.a11y.tap': '{food}, toque para soltar esporos',
+  'food.a11y.colonize': 'Colonizar {food}',
+  'food.a11y.buy': '{action} {food} por {cost} esporos',
+
+  'mut.title': 'Mutações',
+  'mut.intro': 'Você tem {spores} esporos. As mutações duram até o {name} voltar.',
+  'mut.next': 'Próximo nível: {effect}',
+  'mut.max': 'Máx.',
+  'mut.a11y.buy': 'Comprar {name} por {cost} esporos',
+  'mut.filaments.name': 'Filamentos grossos',
+  'mut.filaments.effect': 'produção ×{mult}',
+  'mut.croissance.name': 'Crescimento rápido',
+  'mut.croissance.effect': 'colonização {pct} mais rápida',
+  'mut.volatiles.name': 'Esporos voláteis',
+  'mut.volatiles.effect': 'cada toque rende {pct} da sua produção por segundo',
+  'mut.propagation.name': 'Propagação',
+  'mut.propagation.effect': 'o mofo engrossa sozinho o alimento mais barato, a cada 5 s',
+
+  'dna.title': 'DNA',
+  'dna.intro':
+    'Quando o {name} volta, ele limpa tudo. Você guarda o DNA do seu mofo, e cada DNA dá +{pct} de produção para sempre.',
+  'dna.kept': 'DNA guardado (+{pct})',
+  'dna.ifNow': 'se o {name} voltar agora',
+  'dna.callIntro': 'Você pode ligar para ele voltar mais cedo, se quiser receber seu DNA agora.',
+  'dna.call': 'Ligar para o {name} agora',
+  'dna.needMore': 'Você precisa ganhar pelo menos {n} esporos nesta partida.',
+
+  'blackout.title': 'Queda de energia',
+  'blackout.text': 'A geladeira está esquentando: produção ×{mult} por mais {s} s.',
+  'away.title': 'Enquanto você estava fora',
+  'away.text': 'esporos cresceram no escuro.',
+  'away.collect': 'Coletar',
+  'back.title': 'Voltei.',
+  'back.text': 'Limpei tudo com água sanitária. O que era aquela coisa no iogurte??',
+  'back.reward':
+    'Você guarda {n} DNA. Cada DNA dá +{pct} de produção, em todas as próximas partidas.',
+  'back.restart': 'Colonizar uma geladeira limpa',
+  'drawer.label': 'Gaveta de legumes',
+  close: 'Fechar',
+};

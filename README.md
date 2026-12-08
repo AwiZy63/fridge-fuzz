@@ -16,7 +16,7 @@ Scanne le QR code avec l'app **Expo Go** (Android) ou l'appareil photo (iPhone).
 - `src/game/data.ts` : aliments, mutations, durées (tout l'équilibrage est ici)
 - `src/game/engine.ts` : règles du jeu (production, gains hors ligne, retour du coloc)
 - `src/ui/` : illustrations SVG, moisissure procédurale, décor du frigo
-- `src/i18n/` : traductions. `en.ts` est la référence ; une clé absente d'une autre langue retombe sur l'anglais. Pour ajouter une langue, copier `fr.ts` en `xx.ts` et l'ajouter dans `src/i18n/index.ts`.
+- `src/i18n/` : traductions (anglais, français, espagnol, allemand, portugais, italien). `en.ts` est la référence ; une clé absente d'une autre langue retombe sur l'anglais. Pour ajouter une langue, copier `fr.ts` en `xx.ts` et l'ajouter dans `src/i18n/index.ts`.
 
 ## Prototype
 

@@ -1,10 +1,14 @@
 import { getLocales } from 'expo-localization';
 import { en, Key } from './en';
+import { de } from './de';
+import { es } from './es';
 import { fr } from './fr';
+import { it } from './it';
+import { pt } from './pt';
 
 // Pour ajouter une langue : créer xx.ts sur le modèle de fr.ts et l'ajouter ici.
 // Les clés non traduites retombent sur l'anglais.
-const LANGUAGES: Record<string, Partial<Record<Key, string>>> = { en, fr };
+const LANGUAGES: Record<string, Partial<Record<Key, string>>> = { en, fr, es, de, pt, it };
 
 function detectLanguage(): string {
   try {

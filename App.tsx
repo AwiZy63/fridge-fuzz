@@ -88,7 +88,7 @@ function Game({ game, state: s }: { game: GameApi; state: E.GameState }) {
 
       <View style={styles.header}>
         <View style={styles.counter}>
-          <Text style={styles.spores} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={[styles.spores, counterSize(fmt(s.spores))]} numberOfLines={1} adjustsFontSizeToFit>
             {fmt(s.spores)}
           </Text>
           <Text style={styles.rate}>
@@ -162,6 +162,12 @@ function Game({ game, state: s }: { game: GameApi; state: E.GameState }) {
     </View>
   );
 }
+
+// Le compteur rétrécit quand le nombre s'allonge (unités plus longues selon la langue)
+const counterSize = (text: string) => {
+  const fontSize = text.length <= 6 ? 48 : text.length <= 8 ? 40 : 34;
+  return { fontSize, lineHeight: fontSize + 4 };
+};
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
