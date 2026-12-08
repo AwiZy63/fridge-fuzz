@@ -1,7 +1,6 @@
 import React, { memo, useMemo } from 'react';
 import { Circle, G, Line } from 'react-native-svg';
-import { FOODS, FoodId } from '../game/data';
-import { MOLD_AREAS } from './FoodArt';
+import { FoodId, getFood } from '../game/foods';
 
 const MAX_BLOBS = 42;
 
@@ -29,7 +28,7 @@ type Blob = {
 
 function makeBlobs(id: FoodId): Blob[] {
   const rand = rng(hash(id));
-  const area = MOLD_AREAS[id];
+  const area = getFood(id).moldArea;
   const blobs: Blob[] = [];
   for (let i = 0; i < MAX_BLOBS; i++) {
     // point au hasard dans l'ellipse
@@ -75,7 +74,7 @@ export const Mold = memo(function Mold({
   growing: boolean;
 }) {
   const blobs = useMemo(() => makeBlobs(id), [id]);
-  const { base, light, dark } = FOODS[id].mold;
+  const { base, light, dark } = getFood(id).mold;
   if (visible === 0) return null;
   return (
     <G>

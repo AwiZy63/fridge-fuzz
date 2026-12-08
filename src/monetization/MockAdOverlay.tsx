@@ -1,12 +1,28 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { t } from '../i18n';
 import { C, F } from '../ui/theme';
 import { AdKind, setAdPresenter } from './ads';
 
 const SECONDS = 3;
 
-// Fausse pub plein écran, pour tester le parcours dans Expo Go.
+// Pub affichée ou non : les pop-ups du jeu se cachent pendant la pub.
+let showing = false;
+const listeners = new Set<() => void>();
+const setShowing = (v: boolean) => {
+  showing = v;
+  listeners.forEach((l) => l());
+};
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
+export const useAdShowing = () => useSyncExternalStore(subscribe, () => showing, () => showing);
+
+// Fausse pub plein écran, pour tester le parcours dans Expo Go. Une simple vue
+// posée au-dessus de tout (et non une Modal) : iOS refuse d'empiler deux Modal.
 export function MockAdOverlay() {
   const [kind, setKind] = useState<AdKind | null>(null);
   const [left, setLeft] = useState(SECONDS);
@@ -19,6 +35,7 @@ export function MockAdOverlay() {
           resolver.current = resolve;
           setLeft(SECONDS);
           setKind(k);
+          setShowing(true);
         }),
     );
   }, []);
@@ -31,12 +48,13 @@ export function MockAdOverlay() {
 
   const close = (watched: boolean) => {
     setKind(null);
+    setShowing(false);
     resolver.current?.(watched);
     resolver.current = null;
   };
 
   return (
-    <Modal visible={kind !== null} animationType="fade" onRequestClose={() => close(false)}>
+    kind === null ? null : (
       <View style={styles.root}>
         <Text style={styles.title}>{t('ad.test.title')}</Text>
         <Text style={styles.body}>
@@ -53,12 +71,12 @@ export function MockAdOverlay() {
           </Pressable>
         ) : null}
       </View>
-    </Modal>
+    )
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.night, alignItems: 'center', justifyContent: 'center', padding: 32 },
+  root: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000, elevation: 1000, backgroundColor: C.night, alignItems: 'center', justifyContent: 'center', padding: 32 },
   title: { fontFamily: F.uiBold, fontSize: 24, color: '#FFFFFF' },
   body: { fontFamily: F.ui, fontSize: 15, color: '#B9C6C7', textAlign: 'center', marginTop: 8 },
   count: { fontFamily: F.dots, fontSize: 72, color: '#FFFFFF', marginVertical: 24, minHeight: 80 },

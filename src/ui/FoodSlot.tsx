@@ -1,9 +1,10 @@
 import React, { memo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { G } from 'react-native-svg';
-import { FoodId, foodName } from '../game/data';
+import { foodName } from '../game/data';
+import type { FoodId } from '../game/foods';
 import { fmt, fmtRate, pct, t } from '../i18n';
-import { FOOD_ART } from './FoodArt';
+import { foodArt } from './FoodArt';
 import { Mold, moldCount } from './Mold';
 import { C, F } from './theme';
 
@@ -17,12 +18,13 @@ type Props = {
   revealed: boolean;
   onBuy: (id: FoodId) => void;
   onTap: () => number;
+  lang: string; // re-rend l'étiquette quand la langue change
 };
 
 type Puff = { key: number; text: string; x: number; anim: Animated.Value };
 
 export const FoodSlot = memo(function FoodSlot(p: Props) {
-  const Art = FOOD_ART[p.id];
+  const Art = foodArt(p.id);
   const name = foodName(p.id);
   const colonized = p.lvl > 0;
   const [puffs, setPuffs] = useState<Puff[]>([]);

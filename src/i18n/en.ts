@@ -104,6 +104,83 @@ export const en = {
   'ad.test.rewarded': 'Watch until the end to get your reward.',
   'ad.skip': 'Skip (no reward)',
   close: 'Close',
+  back: 'Back',
+
+  // Chargement et menu
+  'loading.text': 'Warming up the mold…',
+  'menu.tagline': 'An idle game about a very neglected fridge',
+  'menu.continue': 'Continue',
+  'menu.newGame': 'New game',
+  'menu.collection': 'Collection',
+  'menu.shop': 'Shop',
+  'menu.settings': 'Settings',
+  'menu.run': 'Run {n} · {dna} DNA',
+  'menu.note': 'Gone for 3 days.',
+  'confirm.newGame.title': 'Start from scratch?',
+  'confirm.newGame.text': 'Your saved game will be erased: spores, DNA and collection. There is no undo.',
+  'confirm.newGame.yes': 'Erase and start',
+  'confirm.cancel': 'Cancel',
+
+  // En jeu
+  'seal.menu': 'Menu',
+  'away.double': '×2 (watch a video)',
+  'away.doubled': 'Doubled!',
+  'blackout.extend': 'Extend 20 min (video)',
+
+  // Réglages
+  'settings.title': 'Settings',
+  'settings.language': 'Language',
+  'settings.auto': 'Phone language',
+  'settings.music': 'Music',
+  'settings.off': 'Off',
+  'settings.feedback': 'Sound and touch',
+  'settings.sfx': 'Sound effects',
+  'settings.haptics': 'Vibrations',
+  'settings.notifications': 'Notifications',
+  'settings.soon': 'Coming soon',
+  'settings.purchases': 'Purchases',
+  'settings.restore': 'Restore purchases',
+  'settings.restored': 'Purchases restored.',
+  'settings.nothing': 'No purchase to restore.',
+  'settings.credits': 'Credits',
+  'settings.creditsText':
+    'Fridge Fuzz. Sound effects synthesized for the game. Music generated with Suno. Fonts: Doto, Caveat and Schibsted Grotesk (SIL Open Font License).',
+
+  // Boutique
+  'shop.title': 'Shop',
+  'shop.removeAds': 'No ads',
+  'shop.removeAdsText': 'No more ads between runs. Video rewards are given right away, no video needed.',
+  'shop.buy': 'Buy for {price}',
+  'shop.owned': 'Purchased. Thank you!',
+  'shop.dnaHint': 'Fridges and mold strains are bought with DNA, in the Collection.',
+  'shop.toCollection': 'Open the Collection',
+
+  // Collection
+  'collection.title': 'Collection',
+  'collection.wallet': '{n} DNA to spend',
+  'collection.intro': 'DNA you spend here still counts for your production bonus.',
+  'collection.skins': 'Fridges',
+  'collection.strains': 'Mold strains',
+  'collection.random': 'Random each run',
+  'collection.use': 'Always use',
+  'collection.inUse': 'Always used',
+  'collection.price': '{n} DNA',
+  'collection.noGame': 'Start a game to earn DNA.',
+  'skin.classic': 'Classic',
+  'skin.vintage': 'Vintage 1962',
+  'skin.camping': 'Camping cooler',
+  'strain.natural': 'Natural',
+  'strain.neon': 'Neon',
+  'strain.velvet': 'Velvet',
+  'strain.ink': 'Ink',
+
+  // Noms des langues (chacune dans sa langue, identiques partout)
+  'lang.en': 'English',
+  'lang.fr': 'Français',
+  'lang.es': 'Español',
+  'lang.de': 'Deutsch',
+  'lang.pt': 'Português',
+  'lang.it': 'Italiano',
 };
 
 export type Key = keyof typeof en;

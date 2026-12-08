@@ -1,6 +1,6 @@
 import React from 'react';
 import { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { FoodId } from '../game/data';
+import type { FoodId } from '../game/foods';
 import { C } from './theme';
 
 // Toutes les illustrations sont dessinées dans un viewBox 0 0 120 100,
@@ -9,20 +9,6 @@ import { C } from './theme';
 const ink = C.ink;
 const sw = 2.2;
 const stroke = { stroke: ink, strokeWidth: sw, strokeLinejoin: 'round' as const };
-
-// Zone où la moisissure peut pousser, et point de départ de la contamination.
-export type MoldArea = { cx: number; cy: number; rx: number; ry: number; seed: [number, number] };
-
-export const MOLD_AREAS: Record<FoodId, MoldArea> = {
-  pain: { cx: 60, cy: 54, rx: 34, ry: 32, seed: [78, 40] },
-  yaourt: { cx: 60, cy: 46, rx: 30, ry: 22, seed: [52, 30] },
-  pates: { cx: 60, cy: 64, rx: 40, ry: 20, seed: [36, 58] },
-  camembert: { cx: 60, cy: 62, rx: 44, ry: 18, seed: [84, 60] },
-  cornichons: { cx: 60, cy: 52, rx: 28, ry: 34, seed: [60, 28] },
-  poulet: { cx: 60, cy: 62, rx: 42, ry: 24, seed: [44, 52] },
-  celeri: { cx: 60, cy: 56, rx: 46, ry: 30, seed: [30, 40] },
-  citron: { cx: 60, cy: 64, rx: 34, ry: 22, seed: [72, 56] },
-};
 
 const Shadow = ({ rx = 44 }: { rx?: number }) => (
   <Ellipse cx={60} cy={95} rx={rx} ry={4} fill="#1C3038" opacity={0.14} />
@@ -221,6 +207,19 @@ function Citron() {
   );
 }
 
+// Boîte hermétique générique, pour un aliment qui n'a pas encore son dessin.
+function Boite() {
+  return (
+    <G>
+      <Shadow rx={40} />
+      <Rect x={22} y={46} width={76} height={46} rx={6} fill="#F3F6F4" opacity={0.92} {...stroke} />
+      <Rect x={18} y={38} width={84} height={12} rx={4} fill="#9CC3C0" {...stroke} />
+      <Rect x={34} y={60} width={52} height={18} rx={2} fill="#FFFFFF" stroke={ink} strokeWidth={1.2} />
+      <Path d="M40 66 H70 M40 72 H60" stroke={ink} strokeWidth={1.4} strokeLinecap="round" />
+    </G>
+  );
+}
+
 export const FOOD_ART: Record<FoodId, () => React.ReactElement> = {
   pain: Pain,
   yaourt: Yaourt,
@@ -231,3 +230,5 @@ export const FOOD_ART: Record<FoodId, () => React.ReactElement> = {
   celeri: Celeri,
   citron: Citron,
 };
+
+export const foodArt = (id: FoodId) => FOOD_ART[id] ?? Boite;

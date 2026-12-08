@@ -1,93 +1,117 @@
-import {
-  Doto_700Bold,
-  Doto_900Black,
-} from '@expo-google-fonts/doto';
-import { Caveat_500Medium, Caveat_700Bold } from '@expo-google-fonts/caveat';
-import {
-  SchibstedGrotesk_500Medium,
-  SchibstedGrotesk_800ExtraBold,
-  useFonts,
-} from '@expo-google-fonts/schibsted-grotesk';
+import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { fx } from '../audio/feedback';
 import {
-  FOODS,
-  FOOD_IDS,
-  FoodId,
+  BALANCE,
+  BLACKOUT_MS,
+  BLACKOUT_MULT,
   MUTATIONS,
   MUTATION_IDS,
   ROOMMATE,
-  SHELVES,
-  BLACKOUT_MULT,
-  BALANCE,
   mutationName,
-} from './src/game/data';
-import * as E from './src/game/engine';
-import { useGame } from './src/game/useGame';
-import { fmt, fmtDuration, fmtRate, pct, t } from './src/i18n';
-import { Backdrop, Drawer, GlassShelf } from './src/ui/Fridge';
-import { FoodSlot } from './src/ui/FoodSlot';
-import { DoorSheet, Hand, LabelButton, Popup, PostIt } from './src/ui/Paper';
-import { C, F } from './src/ui/theme';
-
-export default function App() {
-  const [fontsLoaded] = useFonts({
-    Doto_700Bold,
-    Doto_900Black,
-    Caveat_500Medium,
-    Caveat_700Bold,
-    SchibstedGrotesk_500Medium,
-    SchibstedGrotesk_800ExtraBold,
-  });
-  const game = useGame();
-  if (!fontsLoaded || !game.state) return <View style={{ flex: 1, backgroundColor: C.wall }} />;
-  return <Game game={game} state={game.state} />;
-}
+} from '../game/data';
+import * as E from '../game/engine';
+import { FoodId, TIERS } from '../game/foods';
+import { useGame } from '../game/GameProvider';
+import { fmt, fmtDuration, fmtRate, getLanguage, pct, t } from '../i18n';
+import { ads } from '../monetization/ads';
+import { useAdShowing } from '../monetization/MockAdOverlay';
+import { Backdrop, Drawer, GlassShelf } from './Fridge';
+import { FoodSlot } from './FoodSlot';
+import { DoorSheet, Hand, LabelButton, Popup, PostIt } from './Paper';
+import { C, F } from './theme';
 
 type GameApi = ReturnType<typeof useGame>;
 
-function Game({ game, state: s }: { game: GameApi; state: E.GameState }) {
+export function GameScreen({ game, state: s }: { game: GameApi; state: E.GameState }) {
   const { now } = game;
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const adShowing = useAdShowing();
   const [sheet, setSheet] = useState<'mutations' | 'max' | null>(null);
   const blackout = E.isBlackout(s, now);
   const rate = E.totalRate(s, now);
   const timeLeft = s.runEndsAt - now;
   const runOver = timeLeft <= 0;
+  const lang = getLanguage();
 
-  const onBuy = useCallback((id: FoodId) => game.buyFood(id), [game.buyFood]);
-  const onTap = useCallback(() => game.tap(), [game.tap]);
+  // Bruitages des événements
+  const wasBlackout = useRef(blackout);
+  useEffect(() => {
+    if (blackout && !wasBlackout.current) fx('blackout');
+    wasBlackout.current = blackout;
+  }, [blackout]);
+  useEffect(() => {
+    if (runOver) fx('maxBack');
+  }, [runOver]);
 
-  const revealed = (id: FoodId) => {
-    const i = FOOD_IDS.indexOf(id);
-    if (i === 0 || s.foods[id].lvl > 0) return true;
-    return s.foods[FOOD_IDS[i - 1]].lvl > 0 || s.spores >= FOODS[id].cost * 0.5;
+  const foodsRef = useRef(s.foods);
+  foodsRef.current = s.foods;
+  const onBuy = useCallback(
+    (id: FoodId) => {
+      fx(foodsRef.current[id]?.lvl ? 'buy' : 'colonize');
+      game.buyFood(id);
+    },
+    [game.buyFood],
+  );
+  const onTap = useCallback(() => {
+    fx('tap');
+    return game.tap();
+  }, [game.tap]);
+
+  // Max rentre : nouvelle partie, puis une pub (jamais pendant la première partie)
+  const maxBack = () => {
+    fx('button');
+    game.finishRun(s.runs);
+    ads.showInterstitial('max_back', s.runs + 1);
   };
 
-  const slot = (id: FoodId) => (
-    <FoodSlot
-      key={id}
-      id={id}
-      lvl={s.foods[id].lvl}
-      growth={s.foods[id].growth}
-      rate={E.foodRate(s, id, now)}
-      cost={E.foodCost(s, id)}
-      canAfford={s.spores >= E.foodCost(s, id)}
-      revealed={revealed(id)}
-      onBuy={onBuy}
-      onTap={onTap}
-    />
-  );
+  const doubleAbsence = async () => {
+    if (await ads.showRewarded('offline_x2')) game.doubleAbsence();
+  };
+  const extendBlackout = async () => {
+    if (await ads.showRewarded('blackout_extend')) game.extendBlackout();
+  };
 
-  const shelves = SHELVES.slice(0, 3);
-  const drawer = SHELVES[3];
+  const revealed = (id: FoodId) => {
+    const tier = s.fridge.indexOf(id);
+    if (tier === 0 || s.foods[id].lvl > 0) return true;
+    return s.foods[s.fridge[tier - 1]].lvl > 0 || s.spores >= TIERS[tier].cost * E.difficulty(s) * 0.5;
+  };
+
+  const slot = (id: FoodId) => {
+    const cost = E.foodCost(s, id);
+    return (
+      <FoodSlot
+        key={id}
+        id={id}
+        lvl={s.foods[id].lvl}
+        growth={s.foods[id].growth}
+        rate={E.foodRate(s, id, now)}
+        cost={cost}
+        canAfford={s.spores >= cost}
+        revealed={revealed(id)}
+        onBuy={onBuy}
+        onTap={onTap}
+        lang={lang}
+      />
+    );
+  };
+
+  // Paliers 0 à 5 sur trois clayettes, 6 et 7 dans le bac à légumes
+  const shelves = [s.fridge.slice(0, 2), s.fridge.slice(2, 4), s.fridge.slice(4, 6)];
+  const drawer = s.fridge.slice(6, 8);
+  const blackoutLeft = s.blackoutUntil - now;
 
   return (
     <View style={styles.root}>
       <StatusBar style={blackout ? 'light' : 'dark'} />
       <Backdrop lightOn={!blackout} />
 
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 18 }]}>
         <View style={styles.counter}>
           <Text style={[styles.spores, counterSize(fmt(s.spores))]} numberOfLines={1} adjustsFontSizeToFit>
             {fmt(s.spores)}
@@ -120,32 +144,64 @@ function Game({ game, state: s }: { game: GameApi; state: E.GameState }) {
         <Drawer>{drawer.map(slot)}</Drawer>
       </View>
 
-      <View style={styles.seal}>
+      <View style={[styles.seal, { paddingBottom: Math.max(insets.bottom, 18) }]}>
+        <SealButton
+          title={t('seal.menu')}
+          onPress={() => router.navigate('/')}
+          narrow
+        />
+        <View style={styles.sealDivider} />
         <SealButton title={t('seal.mutations')} onPress={() => setSheet('mutations')} />
         <View style={styles.sealDivider} />
-        <SealButton title={t('seal.dna', { n: s.adn })} onPress={() => setSheet('max')} />
+        <SealButton title={t('seal.dna', { n: s.adnTotal })} onPress={() => setSheet('max')} />
       </View>
 
-      <BlackoutLayer active={blackout} secondsLeft={Math.ceil((s.blackoutUntil - now) / 1000)} />
+      <BlackoutLayer
+        active={blackout}
+        secondsLeft={Math.ceil(blackoutLeft / 1000)}
+        canExtend={blackout && blackoutLeft <= BLACKOUT_MS}
+        onExtend={extendBlackout}
+      />
 
       <MutationsSheet visible={sheet === 'mutations'} onClose={() => setSheet(null)} s={s} game={game} />
-      <MaxSheet visible={sheet === 'max'} onClose={() => setSheet(null)} s={s} game={game} />
+      <MaxSheet
+        visible={sheet === 'max'}
+        onClose={() => setSheet(null)}
+        s={s}
+        onCall={() => {
+          setSheet(null);
+          maxBack();
+        }}
+      />
 
-      <Popup visible={!!game.absence && !runOver}>
+      <Popup visible={!!game.absence && !runOver && !adShowing}>
         <PostIt tilt={-2} style={styles.bigPostit}>
           <Hand size={22}>{t('away.title')}</Hand>
           <Hand size={17} style={{ opacity: 0.8 }}>
             ({fmtDuration(game.absence?.elapsed ?? 0)})
           </Hand>
-          <Text style={styles.bigNumber}>+{fmt(game.absence?.gained ?? 0)}</Text>
-          <Hand size={20}>{t('away.text')}</Hand>
+          <Text style={styles.bigNumber}>
+            +{fmt((game.absence?.gained ?? 0) * (game.absence?.doubled ? 2 : 1))}
+          </Text>
+          <Hand size={20}>{game.absence?.doubled ? t('away.doubled') : t('away.text')}</Hand>
         </PostIt>
         <View style={styles.popupAction}>
-          <LabelButton title={t('away.collect')} onPress={game.dismissAbsence} />
+          {game.absence?.doubled ? null : (
+            <View style={{ marginBottom: 12 }}>
+              <LabelButton tone="alarm" title={t('away.double')} onPress={doubleAbsence} />
+            </View>
+          )}
+          <LabelButton
+            title={t('away.collect')}
+            onPress={() => {
+              fx('button');
+              game.dismissAbsence();
+            }}
+          />
         </View>
       </Popup>
 
-      <Popup visible={runOver}>
+      <Popup visible={runOver && !adShowing}>
         <PostIt tilt={2} style={styles.bigPostit}>
           <Hand size={26}>{t('back.title')}</Hand>
           <Hand size={22}>{t('back.text')}</Hand>
@@ -155,9 +211,9 @@ function Game({ game, state: s }: { game: GameApi; state: E.GameState }) {
         </PostIt>
         <View style={styles.popupAction}>
           <Text style={styles.popupText}>
-            {t('back.reward', { n: E.adnForRun(s), pct: pct(10) })}
+            {t('back.reward', { n: E.adnForRun(s), pct: pct(BALANCE.adnBonus * 100) })}
           </Text>
-          <LabelButton title={t('back.restart')} onPress={game.cleanUp} />
+          <LabelButton title={t('back.restart')} onPress={maxBack} />
         </View>
       </Popup>
     </View>
@@ -172,31 +228,49 @@ const counterSize = (text: string) => {
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-function SealButton({ title, onPress }: { title: string; onPress: () => void }) {
+function SealButton({ title, onPress, narrow }: { title: string; onPress: () => void; narrow?: boolean }) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        fx('button');
+        onPress();
+      }}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.sealBtn, pressed && { backgroundColor: C.sealRib }]}
+      style={({ pressed }) => [styles.sealBtn, narrow && { flex: 0.7 }, pressed && { backgroundColor: C.sealRib }]}
     >
       <Text style={styles.sealText}>{title}</Text>
     </Pressable>
   );
 }
 
-function BlackoutLayer({ active, secondsLeft }: { active: boolean; secondsLeft: number }) {
+function BlackoutLayer({
+  active,
+  secondsLeft,
+  canExtend,
+  onExtend,
+}: {
+  active: boolean;
+  secondsLeft: number;
+  canExtend: boolean;
+  onExtend: () => void;
+}) {
   const fade = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(fade, { toValue: active ? 1 : 0, duration: active ? 180 : 900, useNativeDriver: false }).start();
   }, [active]);
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: fade }]}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: C.night, opacity: 0.22 }]} />
+    <Animated.View pointerEvents={active ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, { opacity: fade }]}>
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: C.night, opacity: 0.22 }]} />
       <View style={styles.blackoutBanner}>
         <Text style={styles.blackoutTitle}>{t('blackout.title')}</Text>
         <Text style={styles.blackoutText}>
           {t('blackout.text', { mult: BLACKOUT_MULT, s: Math.max(0, secondsLeft) })}
         </Text>
+        {canExtend ? (
+          <Pressable onPress={onExtend} accessibilityRole="button" hitSlop={8} style={styles.extend}>
+            <Text style={styles.extendText}>{t('blackout.extend')}</Text>
+          </Pressable>
+        ) : null}
       </View>
     </Animated.View>
   );
@@ -237,7 +311,10 @@ function MutationsSheet({
               </View>
               <Pressable
                 disabled={maxed || s.spores < cost}
-                onPress={() => game.buyMutation(id)}
+                onPress={() => {
+                  fx('mutation');
+                  game.buyMutation(id);
+                }}
                 accessibilityRole="button"
                 accessibilityLabel={t('mut.a11y.buy', { name: mutationName(id), cost: fmt(cost) })}
                 style={({ pressed }) => [
@@ -260,23 +337,25 @@ function MaxSheet({
   visible,
   onClose,
   s,
-  game,
+  onCall,
 }: {
   visible: boolean;
   onClose: () => void;
   s: E.GameState;
-  game: GameApi;
+  onCall: () => void;
 }) {
   const gain = E.adnForRun(s);
   return (
     <DoorSheet visible={visible} onClose={onClose} title={t('dna.title')}>
       <Text style={styles.sheetIntro}>
-        {t('dna.intro', { name: ROOMMATE, pct: pct(10) })}
+        {t('dna.intro', { name: ROOMMATE, pct: pct(BALANCE.adnBonus * 100) })}
       </Text>
       <View style={styles.adnRow}>
         <View>
-          <Text style={styles.adnBig}>{s.adn}</Text>
-          <Text style={styles.adnCaption}>{t('dna.kept', { pct: pct(s.adn * 10) })}</Text>
+          <Text style={styles.adnBig}>{s.adnTotal}</Text>
+          <Text style={styles.adnCaption}>
+            {t('dna.kept', { pct: pct(Math.round(s.adnTotal * BALANCE.adnBonus * 100)) })}
+          </Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <Text style={styles.adnBig}>+{gain}</Text>
@@ -290,10 +369,7 @@ function MaxSheet({
         tone="alarm"
         title={t('dna.call', { name: ROOMMATE })}
         disabled={gain === 0}
-        onPress={() => {
-          onClose();
-          game.cleanUp();
-        }}
+        onPress={onCall}
       />
       {gain === 0 ? (
         <Text style={[styles.adnCaption, { marginTop: 8 }]}>
@@ -310,7 +386,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    paddingTop: 46,
     paddingHorizontal: 22,
   },
   counter: { flex: 1, paddingTop: 6, paddingRight: 8 },
@@ -326,11 +401,19 @@ const styles = StyleSheet.create({
     backgroundColor: C.seal,
     borderTopWidth: 3,
     borderTopColor: C.sealRib,
-    paddingBottom: 18,
   },
   sealBtn: { flex: 1, alignItems: 'center', paddingVertical: 14 },
   sealDivider: { width: 2, backgroundColor: C.sealRib, marginVertical: 10 },
   sealText: { fontFamily: F.uiBold, fontSize: 16, color: C.ink },
+  extend: {
+    alignSelf: 'flex-start',
+    marginTop: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 3,
+    backgroundColor: C.ink,
+  },
+  extendText: { fontFamily: F.uiBold, fontSize: 13, color: '#FFFFFF' },
   blackoutBanner: {
     position: 'absolute',
     bottom: 96,
