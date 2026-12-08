@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { t } from '../i18n';
 import { C, F } from './theme';
 
 // Intérieur du frigo vu de face : fond, parois en perspective, ampoule.
@@ -61,7 +62,7 @@ export function Drawer({ children }: { children: React.ReactNode }) {
       </Svg>
       <View style={styles.drawerContent}>{children}</View>
       <View style={styles.drawerHandle}>
-        <Text style={styles.drawerLabel}>Bac à légumes</Text>
+        <Text style={styles.drawerLabel}>{t('drawer.label')}</Text>
       </View>
     </View>
   );

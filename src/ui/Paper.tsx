@@ -1,5 +1,6 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { t } from '../i18n';
 import { C, F } from './theme';
 
 // Post-it du coloc, écrit au stylo bille.
@@ -77,13 +78,13 @@ export function DoorSheet({
 }) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Fermer" />
+      <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={t('close')} />
       <View style={styles.door}>
         <View style={styles.doorHandle} />
         <View style={styles.doorHeader}>
           <Text style={styles.doorTitle}>{title}</Text>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Fermer">
-            <Text style={styles.close}>Fermer</Text>
+          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('close')}>
+            <Text style={styles.close}>{t('close')}</Text>
           </Pressable>
         </View>
         {children}

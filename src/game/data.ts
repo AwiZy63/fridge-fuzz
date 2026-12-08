@@ -1,3 +1,5 @@
+import { fmtMult, pct, t } from '../i18n';
+
 export type FoodId =
   | 'pain'
   | 'yaourt'
@@ -10,7 +12,6 @@ export type FoodId =
 
 export type Food = {
   id: FoodId;
-  name: string;
   cost: number; // spores pour coloniser
   prod: number; // spores/s par niveau, une fois la colonisation finie
   growSeconds: number; // temps pour recouvrir l'aliment
@@ -28,7 +29,6 @@ export const SHELVES: FoodId[][] = [
 export const FOODS: Record<FoodId, Food> = {
   pain: {
     id: 'pain',
-    name: 'Pain de mie',
     cost: 10,
     prod: 1,
     growSeconds: 6,
@@ -36,7 +36,6 @@ export const FOODS: Record<FoodId, Food> = {
   },
   yaourt: {
     id: 'yaourt',
-    name: 'Yaourt nature',
     cost: 75,
     prod: 6,
     growSeconds: 15,
@@ -44,7 +43,6 @@ export const FOODS: Record<FoodId, Food> = {
   },
   pates: {
     id: 'pates',
-    name: 'Reste de pâtes',
     cost: 600,
     prod: 40,
     growSeconds: 30,
@@ -52,7 +50,6 @@ export const FOODS: Record<FoodId, Food> = {
   },
   camembert: {
     id: 'camembert',
-    name: 'Camembert',
     cost: 5000,
     prod: 260,
     growSeconds: 60,
@@ -60,7 +57,6 @@ export const FOODS: Record<FoodId, Food> = {
   },
   cornichons: {
     id: 'cornichons',
-    name: 'Cornichons',
     cost: 40_000,
     prod: 1_800,
     growSeconds: 120,
@@ -68,7 +64,6 @@ export const FOODS: Record<FoodId, Food> = {
   },
   poulet: {
     id: 'poulet',
-    name: 'Poulet rôti',
     cost: 350_000,
     prod: 13_000,
     growSeconds: 240,
@@ -76,7 +71,6 @@ export const FOODS: Record<FoodId, Food> = {
   },
   celeri: {
     id: 'celeri',
-    name: 'Céleri oublié',
     cost: 3_000_000,
     prod: 95_000,
     growSeconds: 480,
@@ -84,7 +78,6 @@ export const FOODS: Record<FoodId, Food> = {
   },
   citron: {
     id: 'citron',
-    name: 'Citron',
     cost: 25_000_000,
     prod: 700_000,
     growSeconds: 900,
@@ -98,7 +91,6 @@ export type MutationId = 'filaments' | 'croissance' | 'volatiles' | 'propagation
 
 export type Mutation = {
   id: MutationId;
-  name: string;
   effect: (lvl: number) => string;
   baseCost: number;
   costGrowth: number;
@@ -108,40 +100,36 @@ export type Mutation = {
 export const MUTATIONS: Record<MutationId, Mutation> = {
   filaments: {
     id: 'filaments',
-    name: 'Filaments épais',
-    effect: (l) => `production ×${fmtMult(1.5 ** l)}`,
+    effect: (l) => t('mut.filaments.effect', { mult: fmtMult(1.5 ** l) }),
     baseCost: 400,
     costGrowth: 7,
     max: 20,
   },
   croissance: {
     id: 'croissance',
-    name: 'Croissance rapide',
-    effect: (l) => `colonisation ${Math.round((1 - 0.75 ** l) * 100)} % plus rapide`,
+    effect: (l) => t('mut.croissance.effect', { pct: pct(Math.round((1 - 0.75 ** l) * 100)) }),
     baseCost: 150,
     costGrowth: 6,
     max: 6,
   },
   volatiles: {
     id: 'volatiles',
-    name: 'Spores volatiles',
-    effect: (l) => `chaque tapotement rapporte ${l * 5} % de ta production par seconde`,
+    effect: (l) => t('mut.volatiles.effect', { pct: pct(l * 5) }),
     baseCost: 100,
     costGrowth: 5,
     max: 10,
   },
   propagation: {
     id: 'propagation',
-    name: 'Propagation',
-    effect: (l) =>
-      l > 0
-        ? 'La moisissure épaissit seule l’aliment le moins cher, toutes les 5 s'
-        : 'Épaissit seule l’aliment le moins cher, toutes les 5 s',
+    effect: () => t('mut.propagation.effect'),
     baseCost: 25_000,
     costGrowth: 1,
     max: 1,
   },
 };
+
+export const foodName = (id: FoodId) => t(`food.${id}`);
+export const mutationName = (id: MutationId) => t(`mut.${id}.name`);
 
 export const MUTATION_IDS = Object.keys(MUTATIONS) as MutationId[];
 
@@ -151,7 +139,3 @@ export const OFFLINE_CAP_MS = 8 * 60 * 60 * 1000;
 export const BLACKOUT_MS = 30 * 1000;
 export const BLACKOUT_MULT = 5;
 export const ROOMMATE = 'Max';
-
-function fmtMult(n: number) {
-  return n >= 100 ? Math.round(n).toString() : n.toFixed(n < 10 ? 2 : 1).replace('.', ',');
-}

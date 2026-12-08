@@ -11,9 +11,20 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { FOODS, FOOD_IDS, FoodId, MUTATIONS, MUTATION_IDS, ROOMMATE, SHELVES } from './src/game/data';
+import {
+  FOODS,
+  FOOD_IDS,
+  FoodId,
+  MUTATIONS,
+  MUTATION_IDS,
+  ROOMMATE,
+  SHELVES,
+  BLACKOUT_MULT,
+  mutationName,
+} from './src/game/data';
 import * as E from './src/game/engine';
-import { fmt, fmtDuration, fmtRate, useGame } from './src/game/useGame';
+import { useGame } from './src/game/useGame';
+import { fmt, fmtDuration, fmtRate, pct, t } from './src/i18n';
 import { Backdrop, Drawer, GlassShelf } from './src/ui/Fridge';
 import { FoodSlot } from './src/ui/FoodSlot';
 import { DoorSheet, Hand, LabelButton, Popup, PostIt } from './src/ui/Paper';
@@ -81,15 +92,17 @@ function Game({ game, state: s }: { game: GameApi; state: E.GameState }) {
             {fmt(s.spores)}
           </Text>
           <Text style={styles.rate}>
-            spores, <Text style={styles.rateStrong}>+{fmtRate(rate)}</Text> par seconde
+            {t('hud.spores')}
+            <Text style={styles.rateStrong}>+{fmtRate(rate)}</Text>
+            {t('hud.perSecond')}
           </Text>
         </View>
-        <PostIt tilt={4} onPress={() => setSheet('max')} label={`Mot de ${ROOMMATE}`} style={styles.postitSmall}>
-          <Hand size={19}>Je rentre dans</Hand>
+        <PostIt tilt={4} onPress={() => setSheet('max')} label={t('postit.label', { name: ROOMMATE })} style={styles.postitSmall}>
+          <Hand size={19}>{t('postit.title')}</Hand>
           <Hand size={27} style={{ marginVertical: 1 }}>
             {fmtDuration(timeLeft)}
           </Hand>
-          <Hand size={19}>Touche à rien !</Hand>
+          <Hand size={19}>{t('postit.warning')}</Hand>
           <Hand size={19} style={{ textAlign: 'right' }}>
             {ROOMMATE}
           </Hand>
@@ -107,9 +120,9 @@ function Game({ game, state: s }: { game: GameApi; state: E.GameState }) {
       </View>
 
       <View style={styles.seal}>
-        <SealButton title="Mutations" onPress={() => setSheet('mutations')} />
+        <SealButton title={t('seal.mutations')} onPress={() => setSheet('mutations')} />
         <View style={styles.sealDivider} />
-        <SealButton title={`ADN  ${s.adn}`} onPress={() => setSheet('max')} />
+        <SealButton title={t('seal.dna', { n: s.adn })} onPress={() => setSheet('max')} />
       </View>
 
       <BlackoutLayer active={blackout} secondsLeft={Math.ceil((s.blackoutUntil - now) / 1000)} />
@@ -119,31 +132,31 @@ function Game({ game, state: s }: { game: GameApi; state: E.GameState }) {
 
       <Popup visible={!!game.absence && !runOver}>
         <PostIt tilt={-2} style={styles.bigPostit}>
-          <Hand size={22}>Pendant ton absence</Hand>
+          <Hand size={22}>{t('away.title')}</Hand>
           <Hand size={17} style={{ opacity: 0.8 }}>
             ({fmtDuration(game.absence?.elapsed ?? 0)})
           </Hand>
           <Text style={styles.bigNumber}>+{fmt(game.absence?.gained ?? 0)}</Text>
-          <Hand size={20}>spores ont poussé dans le noir.</Hand>
+          <Hand size={20}>{t('away.text')}</Hand>
         </PostIt>
         <View style={styles.popupAction}>
-          <LabelButton title="Récupérer" onPress={game.dismissAbsence} />
+          <LabelButton title={t('away.collect')} onPress={game.dismissAbsence} />
         </View>
       </Popup>
 
       <Popup visible={runOver}>
         <PostIt tilt={2} style={styles.bigPostit}>
-          <Hand size={26}>Je suis rentré.</Hand>
-          <Hand size={22}>J'ai tout nettoyé à la javel. C'était quoi ce truc dans le yaourt ??</Hand>
+          <Hand size={26}>{t('back.title')}</Hand>
+          <Hand size={22}>{t('back.text')}</Hand>
           <Hand size={22} style={{ textAlign: 'right', marginTop: 6 }}>
             {ROOMMATE}
           </Hand>
         </PostIt>
         <View style={styles.popupAction}>
           <Text style={styles.popupText}>
-            Tu gardes {E.adnForRun(s)} ADN. Chaque ADN donne +10 % de production, pour toutes les prochaines parties.
+            {t('back.reward', { n: E.adnForRun(s), pct: pct(10) })}
           </Text>
-          <LabelButton title="Recoloniser un frigo propre" onPress={game.cleanUp} />
+          <LabelButton title={t('back.restart')} onPress={game.cleanUp} />
         </View>
       </Popup>
     </View>
@@ -173,9 +186,9 @@ function BlackoutLayer({ active, secondsLeft }: { active: boolean; secondsLeft: 
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: fade }]}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: C.night, opacity: 0.7 }]} />
       <View style={styles.blackoutBanner}>
-        <Text style={styles.blackoutTitle}>Coupure de courant</Text>
+        <Text style={styles.blackoutTitle}>{t('blackout.title')}</Text>
         <Text style={styles.blackoutText}>
-          Le frigo se réchauffe : production ×5 pendant encore {Math.max(0, secondsLeft)} s.
+          {t('blackout.text', { mult: BLACKOUT_MULT, s: Math.max(0, secondsLeft) })}
         </Text>
       </View>
     </Animated.View>
@@ -194,9 +207,9 @@ function MutationsSheet({
   game: GameApi;
 }) {
   return (
-    <DoorSheet visible={visible} onClose={onClose} title="Mutations">
+    <DoorSheet visible={visible} onClose={onClose} title={t('mut.title')}>
       <Text style={styles.sheetIntro}>
-        Tu as {fmt(s.spores)} spores. Les mutations durent jusqu'au retour de {ROOMMATE}.
+        {t('mut.intro', { spores: fmt(s.spores), name: ROOMMATE })}
       </Text>
       <ScrollView>
         {MUTATION_IDS.map((id) => {
@@ -208,25 +221,25 @@ function MutationsSheet({
             <View key={id} style={styles.compartment}>
               <View style={{ flex: 1, paddingRight: 12 }}>
                 <Text style={styles.mutName}>
-                  {m.name}
+                  {mutationName(id)}
                   {m.max > 1 ? <Text style={styles.mutLvl}>{`  ${lvl}/${m.max}`}</Text> : null}
                 </Text>
                 <Text style={styles.mutEffect}>
-                  {lvl === 0 || maxed ? cap(m.effect(Math.max(lvl, 1))) : `Niveau suivant : ${m.effect(lvl + 1)}`}
+                  {lvl === 0 || maxed ? cap(m.effect(Math.max(lvl, 1))) : t('mut.next', { effect: m.effect(lvl + 1) })}
                 </Text>
               </View>
               <Pressable
                 disabled={maxed || s.spores < cost}
                 onPress={() => game.buyMutation(id)}
                 accessibilityRole="button"
-                accessibilityLabel={`Acheter ${m.name} pour ${fmt(cost)} spores`}
+                accessibilityLabel={t('mut.a11y.buy', { name: mutationName(id), cost: fmt(cost) })}
                 style={({ pressed }) => [
                   styles.mutBuy,
                   (maxed || s.spores < cost) && { opacity: 0.4 },
                   pressed && { transform: [{ translateY: 1 }] },
                 ]}
               >
-                <Text style={styles.mutBuyCost}>{maxed ? 'Max' : fmt(cost)}</Text>
+                <Text style={styles.mutBuyCost}>{maxed ? t('mut.max') : fmt(cost)}</Text>
               </Pressable>
             </View>
           );
@@ -249,27 +262,26 @@ function MaxSheet({
 }) {
   const gain = E.adnForRun(s);
   return (
-    <DoorSheet visible={visible} onClose={onClose} title="ADN">
+    <DoorSheet visible={visible} onClose={onClose} title={t('dna.title')}>
       <Text style={styles.sheetIntro}>
-        Quand {ROOMMATE} rentre, il nettoie tout. Tu gardes l'ADN de ta moisissure, et chaque ADN donne
-        +10 % de production pour toujours.
+        {t('dna.intro', { name: ROOMMATE, pct: pct(10) })}
       </Text>
       <View style={styles.adnRow}>
         <View>
           <Text style={styles.adnBig}>{s.adn}</Text>
-          <Text style={styles.adnCaption}>ADN gardé (+{s.adn * 10} %)</Text>
+          <Text style={styles.adnCaption}>{t('dna.kept', { pct: pct(s.adn * 10) })}</Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <Text style={styles.adnBig}>+{gain}</Text>
-          <Text style={styles.adnCaption}>si {ROOMMATE} rentre maintenant</Text>
+          <Text style={styles.adnCaption}>{t('dna.ifNow', { name: ROOMMATE })}</Text>
         </View>
       </View>
       <Text style={styles.sheetIntro}>
-        Tu peux l'appeler pour qu'il rentre plus tôt, si tu veux encaisser ton ADN tout de suite.
+        {t('dna.callIntro')}
       </Text>
       <LabelButton
         tone="alarm"
-        title={`Appeler ${ROOMMATE} maintenant`}
+        title={t('dna.call', { name: ROOMMATE })}
         disabled={gain === 0}
         onPress={() => {
           onClose();
@@ -278,7 +290,7 @@ function MaxSheet({
       />
       {gain === 0 ? (
         <Text style={[styles.adnCaption, { marginTop: 8 }]}>
-          Il te faut au moins 5 000 spores gagnées pendant cette partie.
+          {t('dna.needMore', { n: fmt(5000) })}
         </Text>
       ) : null}
     </DoorSheet>

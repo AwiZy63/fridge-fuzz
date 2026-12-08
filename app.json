@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Périmé",
-    "slug": "perime",
+    "name": "Fridge Fuzz",
+    "slug": "fridge-fuzz",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -22,7 +22,8 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      "expo-localization"
     ]
   }
 }

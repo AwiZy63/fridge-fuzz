@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 import { FoodId, MutationId } from './data';
 import * as E from './engine';
 
-const KEY = 'perime/save/v1';
+const KEY = 'fridgefuzz/save/v1';
 const TICK_MS = 200;
 
 export type Absence = { gained: number; elapsed: number } | null;
@@ -80,30 +80,4 @@ export function useGame() {
     },
     cleanUp: () => act((s) => E.cleanUp(s, Date.now())),
   };
-}
-
-export function fmt(n: number) {
-  if (n < 1000) return Math.floor(n).toString();
-  const units = ['', ' k', ' M', ' Md', ' Bn', ' Bd', ' Tn'];
-  let i = 0;
-  while (n >= 1000 && i < units.length - 1) {
-    n /= 1000;
-    i++;
-  }
-  const s = n >= 100 ? Math.floor(n).toString() : n.toFixed(1).replace('.', ',');
-  return s + units[i];
-}
-
-export function fmtRate(n: number) {
-  return n < 10 ? n.toFixed(1).replace('.', ',') : fmt(n);
-}
-
-export function fmtDuration(ms: number) {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  if (h > 0) return `${h} h ${m.toString().padStart(2, '0')}`;
-  if (m > 0) return `${m} min ${sec.toString().padStart(2, '0')}`;
-  return `${sec} s`;
 }

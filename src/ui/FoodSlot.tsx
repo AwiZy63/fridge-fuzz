@@ -1,8 +1,8 @@
 import React, { memo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { G } from 'react-native-svg';
-import { FOODS, FoodId } from '../game/data';
-import { fmt, fmtRate } from '../game/useGame';
+import { FoodId, foodName } from '../game/data';
+import { fmt, fmtRate, pct, t } from '../i18n';
 import { FOOD_ART } from './FoodArt';
 import { Mold, moldCount } from './Mold';
 import { C, F } from './theme';
@@ -23,7 +23,7 @@ type Puff = { key: number; text: string; x: number; anim: Animated.Value };
 
 export const FoodSlot = memo(function FoodSlot(p: Props) {
   const Art = FOOD_ART[p.id];
-  const food = FOODS[p.id];
+  const name = foodName(p.id);
   const colonized = p.lvl > 0;
   const [puffs, setPuffs] = useState<Puff[]>([]);
   const squish = useRef(new Animated.Value(1)).current;
@@ -64,7 +64,7 @@ export const FoodSlot = memo(function FoodSlot(p: Props) {
           </Svg>
         </View>
         <View style={[styles.sticker, styles.stickerLocked]}>
-          <Text style={styles.stickerHint}>Pas encore repéré</Text>
+          <Text style={styles.stickerHint}>{t('food.unknown')}</Text>
         </View>
       </View>
     );
@@ -77,7 +77,7 @@ export const FoodSlot = memo(function FoodSlot(p: Props) {
         style={styles.artBox}
         accessibilityRole="button"
         accessibilityLabel={
-          colonized ? `${food.name}, tapoter pour libérer des spores` : `Coloniser ${food.name}`
+          colonized ? t('food.a11y.tap', { food: name }) : t('food.a11y.colonize', { food: name })
         }
       >
         <Animated.View style={[styles.fill, { transform: [{ scale: squish }] }]}>
@@ -117,21 +117,25 @@ export const FoodSlot = memo(function FoodSlot(p: Props) {
           pressed && styles.stickerPressed,
         ]}
         accessibilityRole="button"
-        accessibilityLabel={`${colonized ? 'Épaissir' : 'Coloniser'} ${food.name} pour ${fmt(p.cost)} spores`}
+        accessibilityLabel={t('food.a11y.buy', {
+          action: colonized ? t('food.thicken', { lvl: p.lvl }) : t('food.colonize'),
+          food: name,
+          cost: fmt(p.cost),
+        })}
       >
         <View style={styles.stickerRow}>
           <Text style={styles.foodName} numberOfLines={1}>
-            {food.name}
+            {name}
           </Text>
           {colonized ? (
             <Text style={styles.rate}>
-              {p.growth < 1 ? `${Math.floor(p.growth * 100)} %` : `${fmtRate(p.rate)}/s`}
+              {p.growth < 1 ? pct(Math.floor(p.growth * 100)) : t('food.perSecond', { n: fmtRate(p.rate) })}
             </Text>
           ) : null}
         </View>
         <View style={styles.stickerRow}>
           <Text style={styles.action}>
-            {colonized ? `Épaissir, niv. ${p.lvl}` : 'Coloniser'}
+            {colonized ? t('food.thicken', { lvl: p.lvl }) : t('food.colonize')}
           </Text>
           <Text style={styles.cost}>{fmt(p.cost)}</Text>
         </View>
