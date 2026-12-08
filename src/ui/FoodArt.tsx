@@ -1,18 +1,10 @@
 import React from 'react';
 import { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import type { FoodId } from '../game/foods';
-import { C } from './theme';
+import { FOOD_ART_POOL } from './FoodArtPool';
+import { Shadow, ink, stroke, sw } from './foodArtKit';
 
-// Toutes les illustrations sont dessinées dans un viewBox 0 0 120 100,
-// posées sur l'étagère (y ≈ 94).
-
-const ink = C.ink;
-const sw = 2.2;
-const stroke = { stroke: ink, strokeWidth: sw, strokeLinejoin: 'round' as const };
-
-const Shadow = ({ rx = 44 }: { rx?: number }) => (
-  <Ellipse cx={60} cy={95} rx={rx} ry={4} fill="#1C3038" opacity={0.14} />
-);
+// Les 8 premiers dessins ; les 24 autres sont dans FoodArtPool.tsx.
 
 function Pain() {
   return (
@@ -229,6 +221,7 @@ export const FOOD_ART: Record<FoodId, () => React.ReactElement> = {
   poulet: Poulet,
   celeri: Celeri,
   citron: Citron,
+  ...FOOD_ART_POOL,
 };
 
 export const foodArt = (id: FoodId) => FOOD_ART[id] ?? Boite;
