@@ -1,6 +1,8 @@
 import React, { memo, useMemo } from 'react';
 import { Circle, G, Line } from 'react-native-svg';
+import type { StrainId } from '../game/data';
 import { FoodId, getFood } from '../game/foods';
+import { STRAINS } from './skins';
 
 const MAX_BLOBS = 42;
 
@@ -68,13 +70,15 @@ export const Mold = memo(function Mold({
   id,
   visible,
   growing,
+  strain = 'natural',
 }: {
   id: FoodId;
   visible: number;
   growing: boolean;
+  strain?: StrainId;
 }) {
   const blobs = useMemo(() => makeBlobs(id), [id]);
-  const { base, light, dark } = getFood(id).mold;
+  const { base, light, dark } = useMemo(() => STRAINS[strain](getFood(id).mold), [id, strain]);
   if (visible === 0) return null;
   return (
     <G>

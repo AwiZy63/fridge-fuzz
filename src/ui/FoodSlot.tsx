@@ -1,7 +1,7 @@
 import React, { memo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { G } from 'react-native-svg';
-import { foodName } from '../game/data';
+import { StrainId, foodName } from '../game/data';
 import type { FoodId } from '../game/foods';
 import { fmt, fmtRate, pct, t } from '../i18n';
 import { foodArt } from './FoodArt';
@@ -18,6 +18,7 @@ type Props = {
   revealed: boolean;
   onBuy: (id: FoodId) => void;
   onTap: () => number;
+  strain: StrainId;
   lang: string; // re-rend l'étiquette quand la langue change
 };
 
@@ -87,7 +88,7 @@ export const FoodSlot = memo(function FoodSlot(p: Props) {
             <G opacity={colonized || p.canAfford ? 1 : 0.55}>
               <Art />
             </G>
-            <Mold id={p.id} visible={moldCount(p.growth, p.lvl)} growing={p.growth < 1} />
+            <Mold id={p.id} visible={moldCount(p.growth, p.lvl)} growing={p.growth < 1} strain={p.strain} />
           </Svg>
         </Animated.View>
         {puffs.map((pf) => (

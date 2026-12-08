@@ -21,6 +21,7 @@ import { ads } from '../monetization/ads';
 import { useAdShowing } from '../monetization/MockAdOverlay';
 import { Backdrop, Drawer, GlassShelf } from './Fridge';
 import { FoodSlot } from './FoodSlot';
+import { SKINS, Skin } from './skins';
 import { DoorSheet, Hand, LabelButton, Popup, PostIt } from './Paper';
 import { C, F } from './theme';
 
@@ -37,6 +38,7 @@ export function GameScreen({ game, state: s }: { game: GameApi; state: E.GameSta
   const timeLeft = s.runEndsAt - now;
   const runOver = timeLeft <= 0;
   const lang = getLanguage();
+  const skin = SKINS[s.skin] ?? SKINS.classic;
 
   // Bruitages des événements
   const wasBlackout = useRef(blackout);
@@ -96,6 +98,7 @@ export function GameScreen({ game, state: s }: { game: GameApi; state: E.GameSta
         revealed={revealed(id)}
         onBuy={onBuy}
         onTap={onTap}
+        strain={s.strain}
         lang={lang}
       />
     );
@@ -109,7 +112,7 @@ export function GameScreen({ game, state: s }: { game: GameApi; state: E.GameSta
   return (
     <View style={styles.root}>
       <StatusBar style={blackout ? 'light' : 'dark'} />
-      <Backdrop lightOn={!blackout} />
+      <Backdrop lightOn={!blackout} skin={skin} />
 
       <View style={[styles.header, { paddingTop: insets.top + 18 }]}>
         <View style={styles.counter}>
@@ -138,22 +141,28 @@ export function GameScreen({ game, state: s }: { game: GameApi; state: E.GameSta
         {shelves.map((row, i) => (
           <View key={i} style={styles.row}>
             <View style={styles.rowFoods}>{row.map(slot)}</View>
-            <GlassShelf />
+            <GlassShelf skin={skin} />
           </View>
         ))}
-        <Drawer>{drawer.map(slot)}</Drawer>
+        <Drawer skin={skin}>{drawer.map(slot)}</Drawer>
       </View>
 
-      <View style={[styles.seal, { paddingBottom: Math.max(insets.bottom, 18) }]}>
+      <View
+        style={[
+          styles.seal,
+          { paddingBottom: Math.max(insets.bottom, 18), backgroundColor: skin.seal, borderTopColor: skin.sealRib },
+        ]}
+      >
         <SealButton
           title={t('seal.menu')}
           onPress={() => router.navigate('/')}
           narrow
+          skin={skin}
         />
-        <View style={styles.sealDivider} />
-        <SealButton title={t('seal.mutations')} onPress={() => setSheet('mutations')} />
-        <View style={styles.sealDivider} />
-        <SealButton title={t('seal.dna', { n: s.adnTotal })} onPress={() => setSheet('max')} />
+        <View style={[styles.sealDivider, { backgroundColor: skin.sealRib }]} />
+        <SealButton title={t('seal.mutations')} onPress={() => setSheet('mutations')} skin={skin} />
+        <View style={[styles.sealDivider, { backgroundColor: skin.sealRib }]} />
+        <SealButton title={t('seal.dna', { n: s.adnTotal })} onPress={() => setSheet('max')} skin={skin} />
       </View>
 
       <BlackoutLayer
@@ -228,7 +237,17 @@ const counterSize = (text: string) => {
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-function SealButton({ title, onPress, narrow }: { title: string; onPress: () => void; narrow?: boolean }) {
+function SealButton({
+  title,
+  onPress,
+  narrow,
+  skin,
+}: {
+  title: string;
+  onPress: () => void;
+  narrow?: boolean;
+  skin: Skin;
+}) {
   return (
     <Pressable
       onPress={() => {
@@ -236,9 +255,9 @@ function SealButton({ title, onPress, narrow }: { title: string; onPress: () => 
         onPress();
       }}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.sealBtn, narrow && { flex: 0.7 }, pressed && { backgroundColor: C.sealRib }]}
+      style={({ pressed }) => [styles.sealBtn, narrow && { flex: 0.7 }, pressed && { backgroundColor: skin.sealRib }]}
     >
-      <Text style={styles.sealText}>{title}</Text>
+      <Text style={[styles.sealText, { color: skin.sealText }]}>{title}</Text>
     </Pressable>
   );
 }
