@@ -15,6 +15,7 @@ import { useLanguage } from '../i18n/useLanguage';
 import { MockAdOverlay } from '../monetization/MockAdOverlay';
 import { purchases } from '../monetization/purchases';
 import { SettingsProvider, useSettings } from '../settings/SettingsProvider';
+import { AchievementToast } from '../ui/AchievementToast';
 import { LoadingScreen } from '../ui/LoadingScreen';
 import { C } from '../ui/theme';
 
@@ -70,6 +71,7 @@ function Root() {
   return (
     <View style={{ flex: 1, backgroundColor: C.wall }}>
       <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: C.wall } }} />
+      <AchievementToast />
       <MockAdOverlay />
     </View>
   );

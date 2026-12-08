@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import { checkAchievements } from './achievements';
 import { BLACKOUT_MS, MutationId } from './data';
 import * as E from './engine';
 import { FoodId } from './foods';
@@ -31,6 +32,9 @@ type GameApi = {
   dismissAbsence: () => void;
   doubleAbsence: () => void;
   extendBlackout: () => void;
+  /** Succès gagnés pas encore montrés (le toast les retire un par un). */
+  earned: string[];
+  shiftEarned: () => void;
 };
 
 const Ctx = createContext<GameApi | null>(null);
@@ -46,6 +50,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<E.GameState | null>(null);
   const [absence, setAbsence] = useState<Absence>(null);
   const [now, setNow] = useState(gameNow());
+  const [earned, setEarned] = useState<string[]>([]);
   const ref = useRef<E.GameState | null>(null);
   ref.current = state;
 
@@ -92,6 +97,15 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     };
   }, [save, resume]);
 
+  // Nouveaux succès : enregistrés dans la partie, et mis en file pour le toast
+  useEffect(() => {
+    if (!state) return;
+    const ids = checkAchievements(state);
+    if (!ids.length) return;
+    setState((s) => (s ? E.award(s, ids) : s));
+    setEarned((q) => [...q, ...ids]);
+  }, [state]);
+
   const act = useCallback((fn: (s: E.GameState) => E.GameState) => setState((s) => (s ? fn(s) : s)), []);
 
   const api = useMemo<GameApi>(
@@ -105,6 +119,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         ref.current = s;
         setState(s);
         setAbsence(null);
+        setEarned([]);
         AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
       },
       buyFood: (id) => act((s) => E.buyFood(s, id)),
@@ -130,8 +145,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       },
       extendBlackout: () =>
         act((s) => (E.isBlackout(s, gameNow()) ? { ...s, blackoutUntil: s.blackoutUntil + BLACKOUT_MS } : s)),
+      earned,
+      shiftEarned: () => setEarned((q) => q.slice(1)),
     }),
-    [ready, state, now, absence, act, save],
+    [ready, state, now, absence, act, save, earned],
   );
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

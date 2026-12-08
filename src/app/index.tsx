@@ -25,7 +25,7 @@ export default function Menu() {
   const [confirm, setConfirm] = useState(false);
 
   // Sur le web, le navigateur n'autorise le son qu'après un premier geste
-  const go = (path: '/game' | '/collection' | '/shop' | '/settings') => {
+  const go = (path: '/game' | '/collection' | '/shop' | '/settings' | '/achievements') => {
     audio.startMusic();
     router.push(path);
   };
@@ -86,7 +86,10 @@ export default function Menu() {
             <DymoButton title={t('menu.collection')} tape="green" tilt={-1} onPress={() => go('/collection')} />
             <DymoButton title={t('menu.shop')} tape="red" tilt={1.5} onPress={() => go('/shop')} />
           </View>
-          <DymoButton title={t('menu.settings')} tape="blue" size="sm" tilt={-0.5} onPress={() => go('/settings')} />
+          <View style={styles.smallRow}>
+            <DymoButton title={t('menu.achievements')} tape="ink" size="sm" tilt={0.8} onPress={() => go('/achievements')} />
+            <DymoButton title={t('menu.settings')} tape="blue" size="sm" tilt={-0.5} onPress={() => go('/settings')} />
+          </View>
         </View>
       </View>
 

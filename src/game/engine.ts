@@ -39,7 +39,14 @@ export type GameState = {
   unlocked: string[];
   pinnedSkin: SkinId | null;
   pinnedStrain: StrainId | null;
+  // Succès et compteurs : gardés au retour de Max, effacés par une nouvelle partie
+  achievements: string[];
+  stats: Stats;
 };
+
+export type Stats = { taps: number; blackouts: number; earlyCalls: number };
+export const EMPTY_STATS: Stats = { taps: 0, blackouts: 0, earlyCalls: 0 };
+export const ACHIEVEMENT_BONUS = 1.01; // +1 % de production par succès
 
 const FREE = COSMETICS.filter((c) => c.price === 0).map((c) => c.id);
 
@@ -82,6 +89,8 @@ export function newGame(now: number, rand: Rand = Math.random): GameState {
     unlocked: [...FREE],
     pinnedSkin: null,
     pinnedStrain: null,
+    achievements: [],
+    stats: { ...EMPTY_STATS },
   };
 }
 
@@ -93,6 +102,7 @@ export function multiplier(s: GameState, now: number) {
   return (
     1.5 ** s.mutations.filaments *
     (1 + BALANCE.adnBonus * s.adnTotal) *
+    ACHIEVEMENT_BONUS ** s.achievements.length *
     (isBlackout(s, now) ? BLACKOUT_MULT : 1)
   );
 }
@@ -151,6 +161,7 @@ export function tick(s: GameState, dtSec: number, now: number, rand: Rand = Math
       ...next,
       blackoutUntil: now + BLACKOUT_MS,
       nextBlackoutAt: now + BLACKOUT_MS + randBetween(rand, ...BLACKOUT_EVERY_MS),
+      stats: { ...next.stats, blackouts: next.stats.blackouts + 1 },
     };
   }
 
@@ -185,7 +196,7 @@ export function catchUp(s: GameState, now: number) {
 
 export function tap(s: GameState, now: number) {
   const gain = 1 + totalRate(s, now) * BALANCE.tapPerLevel * s.mutations.volatiles;
-  return { state: earn(s, gain), gain };
+  return { state: { ...earn(s, gain), stats: { ...s.stats, taps: s.stats.taps + 1 } }, gain };
 }
 
 export function buyFood(s: GameState, id: FoodId): GameState {
@@ -224,7 +235,14 @@ export function cleanUp(s: GameState, now: number, rand: Rand = Math.random): Ga
     adnTotal: s.adnTotal + gain,
     adnWallet: s.adnWallet + gain,
     history: [...s.history, comboKey(fridge)],
+    stats: now < s.runEndsAt ? { ...s.stats, earlyCalls: s.stats.earlyCalls + 1 } : s.stats,
     skin: s.pinnedSkin ?? (pickOne(rand, owned(s, 'skin')) as SkinId),
     strain: s.pinnedStrain ?? (pickOne(rand, owned(s, 'strain')) as StrainId),
   };
+}
+
+/** Ajoute les succès gagnés (sans doublon). */
+export function award(s: GameState, ids: string[]): GameState {
+  const fresh = ids.filter((id) => !s.achievements.includes(id));
+  return fresh.length ? { ...s, achievements: [...s.achievements, ...fresh] } : s;
 }
