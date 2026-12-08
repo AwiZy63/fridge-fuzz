@@ -20,8 +20,28 @@ function detectLanguage(): string {
   return 'en';
 }
 
-export const lang = detectLanguage();
-const dict = LANGUAGES[lang];
+export type LanguageCode = 'en' | 'fr' | 'es' | 'de' | 'pt' | 'it';
+export const LANGUAGE_CODES: LanguageCode[] = ['en', 'fr', 'es', 'de', 'pt', 'it'];
+
+let lang = detectLanguage();
+let dict = LANGUAGES[lang];
+const listeners = new Set<() => void>();
+
+export const getLanguage = () => lang;
+
+/** 'auto' suit la langue du téléphone. Prévient les écrans abonnés (useLanguage). */
+export function setLanguage(code: LanguageCode | 'auto') {
+  lang = code === 'auto' ? detectLanguage() : code;
+  dict = LANGUAGES[lang];
+  listeners.forEach((l) => l());
+}
+
+export function onLanguageChange(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
 
 export function t(key: Key, vars?: Record<string, string | number>): string {
   let s = dict[key] ?? en[key];
@@ -29,14 +49,12 @@ export function t(key: Key, vars?: Record<string, string | number>): string {
   return s;
 }
 
-const decimal = t('num.decimal');
-const units = t('num.units').split(',');
-const unitSpace = t('num.unitSpace');
-
-const dec = (n: number, digits: number) => n.toFixed(digits).replace('.', decimal);
+const dec = (n: number, digits: number) => n.toFixed(digits).replace('.', t('num.decimal'));
 
 export function fmt(n: number) {
   if (n < 1000) return Math.floor(n).toString();
+  const units = t('num.units').split(',');
+  const unitSpace = t('num.unitSpace');
   let i = 0;
   while (n >= 1000 && i < units.length - 1) {
     n /= 1000;
